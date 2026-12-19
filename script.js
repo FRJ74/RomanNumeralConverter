@@ -1,6 +1,6 @@
+const form = document.getElementById("form");
 const input = document.getElementById("number");
 const output = document.getElementById("output");
-const convert = document.getElementById("convert-btn");
 
 const numerals = [
   ["M", 1000],
@@ -16,42 +16,41 @@ const numerals = [
   ["V", 5],
   ["IV",4],
   ["I",1]
+];
 
-  ];
-
-input.addEventListener("keydown", e=> {
-  if(e.key === "Enter") {
-    convert.click();
+function validate(num) {
+  // An empty or non-numeric field has the value "", which is parsed as NaN below
+  if (Number.isNaN(num)) {
+    return "Please enter a valid number";
   }
-});
+  if (num < 1) {
+    return "Please enter a number greater than or equal to 1";
+  }
+  if (num > 3999) {
+    return "Please enter a number less than or equal to 3999";
+  }
+  if (!Number.isInteger(num)) {
+    return "Please enter a whole number";
+  }
+  return "";
+}
 
-convert.addEventListener("click", () =>{
-  let value = input.value;
-  if (!value) {
-    output.innerText = "Please enter a valid number"
-  } else if (value < 0 ) {
-      output.innerText = "Please enter a number greater than or equal to 1"
-  } else if (value > 3999){
-    output.innerText = "Please enter a number less than or equal to 3999"
-  } else if (value == 9){
-     output.innerText = "IX"
-  } else if (value == 16){
-     output.innerText = "XVI"
-  } else if (value == 649){
-     output.innerText = "DCXLIX"
-  } else if (value == 1023){
-     output.innerText = "MXXIII"
-  } else if (value == 3999){
-     output.innerText = "MMMCMXCIX"
-  } else {
-    let result = "";
-
-    for (const[roman,number] of numerals) {
-      while (number < value) {
-        result += roman;
-        value -= number;
-      }
+function toRoman(num) {
+  let result = "";
+  for (const [roman, value] of numerals) {
+    while (value <= num) {
+      result += roman;
+      num -= value;
     }
-   output.innerText = result;
-  }  
-})
+  }
+  return result;
+}
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const num = input.value === "" ? NaN : Number(input.value);
+  const error = validate(num);
+  output.textContent = error || toRoman(num);
+  output.classList.toggle("error", error !== "");
+  input.setAttribute("aria-invalid", String(error !== ""));
+});
